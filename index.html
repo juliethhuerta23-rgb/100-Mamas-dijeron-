@@ -1,0 +1,462 @@
+<title>100 Mamás Dijeron</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Nunito:wght@500;700;800&display=swap">
+<style>
+/* Concepto: tablero de concurso para proyectar. Marcador arriba, selector de preguntas, y cinco casillas que el presentador revela una por una. */
+:root {
+  --bg: #fbf3f6;
+  --surface: #ffffff;
+  --surface-2: #f4e6ec;
+  --fg: #2b1230;
+  --muted: #7a5c82;
+  --line: #e6d0da;
+  --accent: #c2185b;
+  --accent-fg: #ffffff;
+  --gold: #f2b53a;
+  --gold-fg: #3a2300;
+  --t0: #c2185b;
+  --t1: #00897b;
+  --t2: #6a4fd1;
+  --t3: #e0701a;
+  --t4: #1e6fd0;
+  --t5: #5f8f1a;
+  --t6: #8d5524;
+  --t7: #546e7a;
+  --display: "Bagel Fat One", "Arial Rounded MT Bold", system-ui, sans-serif;
+  --body: "Nunito", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #1c0e22; --surface: #2a1632; --surface-2: #36203f; --fg: #f8e9f1; --muted: #c4a3cc;
+    --line: #4a2f55; --accent: #ff5c9d; --accent-fg: #2b0a1b; --gold: #f6c453; --gold-fg: #2e1c00;
+    --t0: #ff5c9d; --t1: #3ed1bf; --t2: #9e8cff; --t3: #ff9a4d; --t4: #5fb0ff; --t5: #a5d65a; --t6: #d9a066; --t7: #9db4c0;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #1c0e22; --surface: #2a1632; --surface-2: #36203f; --fg: #f8e9f1; --muted: #c4a3cc;
+  --line: #4a2f55; --accent: #ff5c9d; --accent-fg: #2b0a1b; --gold: #f6c453; --gold-fg: #2e1c00;
+  --t0: #ff5c9d; --t1: #3ed1bf; --t2: #9e8cff; --t3: #ff9a4d; --t4: #5fb0ff; --t5: #a5d65a; --t6: #d9a066; --t7: #9db4c0;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--fg); font-family: var(--body); font-size: 16px; line-height: 1.4;
+  padding-block: 20px 40px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.wrap { max-width: 980px; margin: 0 auto; display: flex; flex-direction: column; gap: 22px; }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+header { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+h1 { font-family: var(--display); font-weight: 400; font-size: clamp(1.9rem, 6vw, 3rem); margin: 0; color: var(--accent); letter-spacing: .01em; text-wrap: balance; line-height: 1.05; }
+.tools { display: flex; gap: 8px; flex-wrap: wrap; }
+.btn { border: 2px solid var(--line); background: var(--surface); border-radius: 999px; padding: 8px 16px; font-weight: 700; font-size: .9rem; }
+.btn:hover { border-color: var(--accent); }
+
+/* Marcador */
+.teams { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; }
+.team { position: relative; background: var(--surface); border: 3px solid var(--line); border-radius: 18px; padding: 12px 14px 14px; display: flex; flex-direction: column; gap: 2px; min-width: 0; text-align: left; transition: border-color .15s, transform .15s; }
+.team[aria-pressed="true"] { border-color: var(--c); transform: translateY(-2px); }
+.team .tag { font-size: .72rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.team[aria-pressed="true"] .tag { color: var(--c); }
+.team input { border: 0; background: transparent; font-weight: 800; font-size: 1rem; width: 100%; padding: 3px 0; border-bottom: 2px dashed var(--line); min-width: 0; }
+.team input:hover, .team input:focus { border-bottom-color: var(--c); outline: none; }
+.team input::placeholder { color: var(--muted); opacity: .6; font-weight: 600; }
+.team .score { margin-top: 6px; }
+.team .score { font-family: var(--display); font-size: 2.6rem; line-height: 1; color: var(--c); font-variant-numeric: tabular-nums; }
+
+.sectionlabel { font-size: .75rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin: 0 0 8px; }
+.picker { display: grid; grid-template-columns: repeat(auto-fill, minmax(44px, 1fr)); gap: 8px; }
+.qbtn { height: 44px; border-radius: 12px; border: 2px solid var(--line); background: var(--surface); font-weight: 800; font-variant-numeric: tabular-nums; position: relative; }
+.qbtn[aria-current="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-fg); }
+.qbtn.done::after { content: ""; position: absolute; right: 5px; top: 5px; width: 8px; height: 8px; border-radius: 50%; background: var(--gold); }
+
+/* Tablero */
+.board { background: var(--surface); border: 3px solid var(--line); border-radius: 24px; padding: clamp(14px, 3vw, 28px); display: flex; flex-direction: column; gap: 18px; }
+.qhead { display: flex; align-items: center; gap: 12px; }
+.nav { width: 44px; height: 44px; flex: none; border-radius: 50%; border: 2px solid var(--line); background: var(--surface-2); font-size: 1.2rem; font-weight: 800; }
+.nav:disabled { opacity: .35; cursor: default; }
+.qtext { flex: 1; min-width: 0; text-align: center; }
+.qnum { font-size: .75rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+.qtext h2 { margin: 4px 0 0; font-weight: 800; font-size: clamp(1.15rem, 3.6vw, 1.7rem); text-wrap: balance; line-height: 1.2; }
+
+.slots { display: grid; gap: 10px; list-style: none; margin: 0; padding: 0; }
+.slot { width: 100%; min-height: 64px; border-radius: 14px; border: 0; display: grid; grid-template-columns: 52px 1fr auto; align-items: center; gap: 12px; padding: 8px 14px 8px 8px; text-align: left; font-weight: 800; font-size: clamp(1.05rem, 3.2vw, 1.5rem); }
+.slot.hidden { background: var(--surface-2); color: var(--muted); border: 2px dashed var(--line); }
+.slot.hidden:hover { border-color: var(--accent); color: var(--accent); }
+.slot .rank { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: var(--surface); font-family: var(--display); font-size: 1.3rem; font-weight: 400; }
+.slot.hidden .dots { letter-spacing: .3em; opacity: .5; }
+.slot.shown { background: var(--accent); color: var(--accent-fg); animation: pop .35s ease-out; }
+.slot.shown .rank { background: var(--accent-fg); color: var(--accent); }
+.slot .pts { font-family: var(--display); font-weight: 400; background: var(--gold); color: var(--gold-fg); border-radius: 12px; padding: 4px 14px; font-size: 1.6em; line-height: 1.1; min-width: 3.2ch; text-align: center; font-variant-numeric: tabular-nums; }
+.slot .by { display: block; font-size: .6em; font-weight: 700; opacity: .85; }
+.slot .txt { line-height: 1.15; }
+.slot .txt { min-width: 0; overflow-wrap: anywhere; }
+@keyframes pop { from { transform: scale(.96); opacity: .4; } to { transform: scale(1); opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .slot.shown { animation: none; } .team { transition: none; } }
+
+.foot { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
+.hint { color: var(--muted); font-size: .85rem; margin: 0; }
+.hint kbd { font-family: var(--body); font-weight: 800; background: var(--surface-2); border: 1px solid var(--line); border-radius: 6px; padding: 1px 7px; }
+.sub { font-size: .9rem; color: var(--muted); font-weight: 700; }
+@media (max-width: 480px) {
+  .slot { grid-template-columns: 44px 1fr auto; gap: 8px; }
+  .slot .rank { width: 38px; height: 38px; font-size: 1.1rem; }
+}
+/* Ruleta */
+.wheelsec { display: grid; grid-template-columns: minmax(0, 420px) minmax(0, 1fr); gap: 22px; align-items: center; background: var(--surface); border: 3px solid var(--line); border-radius: 24px; padding: clamp(14px, 3vw, 24px); }
+.wheelbox { position: relative; width: 100%; max-width: 400px; margin: 0 auto; padding-top: 14px; }
+.wheelbox canvas { display: block; margin: 0 auto; max-width: 100%; }
+.pointer { position: absolute; top: 0; left: 50%; transform: translateX(-50%); width: 0; height: 0; border-left: 14px solid transparent; border-right: 14px solid transparent; border-top: 30px solid var(--fg); z-index: 2; }
+.wctl { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.wctl textarea { width: 100%; min-height: 92px; border: 2px solid var(--line); border-radius: 12px; background: var(--bg); color: var(--fg); padding: 10px 12px; resize: vertical; font-weight: 700; }
+.wctl textarea::placeholder { color: var(--muted); opacity: .6; }
+.spin { font-family: var(--display); font-size: 1.7rem; background: var(--accent); color: var(--accent-fg); border: 0; border-radius: 999px; padding: 12px 28px; align-self: flex-start; }
+.spin:hover { filter: brightness(1.07); }
+.btn:disabled, .spin:disabled { opacity: .45; cursor: default; filter: none; }
+.spinmsg { min-height: 2.6em; font-weight: 800; font-size: 1.2rem; line-height: 1.25; overflow-wrap: anywhere; }
+.spinmsg b { color: var(--accent); }
+.team.flash { animation: pop .6s ease-out; }
+@media (max-width: 720px) { .wheelsec { grid-template-columns: minmax(0, 1fr); } .spin { align-self: stretch; } }
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>🌸 100 mamás dijeron</h1>
+    <div class="tools">
+      <button class="btn" id="addTeam" type="button">+ Equipo</button>
+      <button class="btn" id="delTeam" type="button">− Equipo</button>
+      <button class="btn" id="resetAll" type="button">Reiniciar juego</button>
+    </div>
+  </header>
+
+  <section class="wheelsec" aria-label="Ruleta de nombres">
+    <div class="wheelbox" id="wheelbox">
+      <div class="pointer" aria-hidden="true"></div>
+      <canvas id="wheel" role="img" aria-label="Ruleta con los nombres que faltan por asignar"></canvas>
+    </div>
+    <div class="wctl">
+      <p class="sectionlabel" style="margin:0">Ruleta · escribe un nombre por línea</p>
+      <textarea id="namesInput" aria-label="Nombres de las participantes" placeholder="Ana&#10;María&#10;Luisa"></textarea>
+      <div class="tools">
+        <button class="btn" id="addNames" type="button">Agregar a la ruleta</button>
+        <button class="btn" id="clearPool" type="button">Vaciar ruleta</button>
+      </div>
+      <p class="sub" id="wheelCount"></p>
+      <button class="spin" id="spinBtn" type="button">¡Girar!</button>
+      <div class="spinmsg" id="spinMsg" aria-live="polite"></div>
+      <div class="tools">
+        <button class="btn" id="dealAll" type="button">Repartir todos al azar</button>
+        <button class="btn" id="backAll" type="button">Devolver nombres a la ruleta</button>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <p class="sectionlabel">Marcador · escribe los 3 nombres de cada equipo y toca la tarjeta del equipo que responde para darle los puntos</p>
+    <div class="teams" id="teams"></div>
+  </section>
+
+  <section>
+    <p class="sectionlabel">Preguntas</p>
+    <div class="picker" id="picker"></div>
+  </section>
+
+  <section class="board" aria-live="polite">
+    <div class="qhead">
+      <button class="nav" id="prev" type="button" aria-label="Pregunta anterior">‹</button>
+      <div class="qtext">
+        <div class="qnum" id="qnum"></div>
+        <h2 id="qtext"></h2>
+      </div>
+      <button class="nav" id="next" type="button" aria-label="Pregunta siguiente">›</button>
+    </div>
+    <ol class="slots" id="slots"></ol>
+    <div class="foot">
+      <div class="tools">
+        <button class="btn" id="showAll" type="button">Mostrar todas (sin puntos)</button>
+        <button class="btn" id="hideAll" type="button">Ocultar todas</button>
+      </div>
+      <p class="hint">Teclas: <kbd>1</kbd>–<kbd>5</kbd> revelan · <kbd>←</kbd> <kbd>→</kbd> cambian de pregunta</p>
+    </div>
+  </section>
+</div>
+
+<script>
+const Q = [
+  ["Menciona algo que una mamá lleva siempre en su cartera.", [["Dinero",25],["Pañuelos",20],["Maquillaje",15],["Llaves",10],["Medicamentos",5]]],
+  ["Menciona algo que hace una mamá cuando su hijo está enfermo.", [["Le da medicamentos",25],["Le toma la temperatura",20],["Lo lleva al médico",15],["Le prepara una sopita",10],["Lo cuida y no lo deja solo",5]]],
+  ["Menciona una frase que toda mamá dice a sus hijos.", [["¡Apúrate!",25],["¡Recoge tu cuarto!",20],["¡Te lo dije!",15],["¡Pórtate bien!",10],["¡Ponte un abrigo!",5]]],
+  ["Menciona algo que una mamá guarda para sus hijos.", [["Ropa",25],["Comida",20],["Fotografías",15],["Juguetes",10],["Recuerdos de cuando eran pequeños",5]]],
+  ["Menciona algo que un niño suele perder en casa.", [["Juguetes",25],["Zapatos",20],["Medias",15],["Lápices",10],["Mochila",5]]],
+  ["Menciona algo que una mamá hace antes de que sus hijos vayan a la escuela.", [["Prepara el desayuno",25],["Despierta a los hijos",20],["Prepara la lonchera",15],["Les alista el uniforme",10],["Les peina el cabello",5]]],
+  ["Menciona algo que un niño le pide constantemente a su mamá.", [["Dinero",25],["Comida",20],["Juguetes",15],["Permiso para salir",10],["Comprar dulces",5]]],
+  ["Menciona algo que una mamá hace cuando sus hijos se portan mal.", [["Los regaña",25],["Les llama la atención",20],["Les quita el celular",15],["Los pone a reflexionar",10],["Habla con ellos",5]]],
+  ["Menciona algo que una mamá prepara para sus hijos.", [["Arroz",25],["Pollo",20],["Sopa",15],["Espagueti",10],["Huevo",5]]],
+  ["Menciona algo que una mamá hace cuando sus hijos no quieren dormir.", [["Les cuenta un cuento",25],["Les canta una canción",20],["Les dice que ya es tarde",15],["Les apaga la televisión",10],["Los acompaña hasta que duerman",5]]],
+  ["Menciona algo que una mamá siempre pregunta cuando su hijo sale de casa.", [["¿A dónde vas?",25],["¿Con quién vas?",20],["¿A qué hora regresas?",15],["¿Ya comiste?",10],["¿Llevas dinero?",5]]],
+  ["Menciona algo que una mamá encuentra en los bolsillos de la ropa de sus hijos.", [["Papeles",25],["Monedas",20],["Dulces",15],["Piedras",10],["Juguetes pequeños",5]]],
+  ["Menciona algo que una mamá hace cuando su hijo tiene miedo.", [["Lo abraza",25],["Lo consuela",20],["Ora con él",15],["Le habla con cariño",10],["Se queda a su lado",5]]],
+  ["Menciona algo que una mamá suele hacer los domingos antes de salir a la iglesia.", [["Prepara a sus hijos",25],["Prepara el desayuno",20],["Busca la ropa de los niños",15],["Peina a sus hijos",10],["Busca las Biblias",5]]],
+  ["Menciona algo que una mamá nunca olvida de sus hijos.", [["Su fecha de nacimiento",25],["Su primer día de escuela",20],["Sus gustos favoritos",15],["Sus primeras palabras",10],["Sus travesuras",5]]]
+];
+const KEY = "mamas-dijeron-v3";
+const fresh = () => ({ q: 0, active: 0, teams: Array.from({ length: 7 }, () => ["", "", ""]), rev: {}, pool: [] });
+const teamLabel = t => { const n = (S.teams[t] || []).map(x => x.trim()).filter(Boolean); return "Equipo " + (t + 1) + (n.length ? " · " + n.join(", ") : ""); };
+let S = fresh();
+try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && Array.isArray(s.teams) && Array.isArray(s.teams[0]) && s.rev) S = Object.assign(fresh(), s); } catch (e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+const $ = id => document.getElementById(id);
+const rk = (q, i) => q + "-" + i;
+
+function score(t) {
+  let n = 0;
+  for (const k in S.rev) if (S.rev[k] === t) { const [q, i] = k.split("-").map(Number); n += Q[q][1][i][1]; }
+  return n;
+}
+function done(q) { return Q[q][1].some((_, i) => rk(q, i) in S.rev); }
+
+function toggle(i) {
+  const k = rk(S.q, i);
+  if (k in S.rev) delete S.rev[k]; else S.rev[k] = S.active;
+  save(); render();
+}
+
+function render() {
+  if (S.active >= S.teams.length) S.active = 0;
+  // marcador
+  const tw = $("teams");
+  if (tw.children.length !== S.teams.length) {
+    tw.innerHTML = "";
+    S.teams.forEach((name, t) => {
+      const b = document.createElement("div");
+      b.className = "team"; b.setAttribute("role", "button"); b.tabIndex = 0;
+      b.style.setProperty("--c", "var(--t" + t + ")");
+      let ins = "";
+      for (let m = 0; m < 3; m++) ins += '<input type="text" id="team-' + t + '-' + m + '" aria-label="Equipo ' + (t + 1) + ', integrante ' + (m + 1) + '" maxlength="24" placeholder="Nombre ' + (m + 1) + '">';
+      b.innerHTML = '<span class="tag"></span>' + ins + '<span class="score"></span>';
+      b.addEventListener("click", e => { if (e.target.tagName !== "INPUT") { S.active = t; save(); render(); } });
+      b.addEventListener("keydown", e => { if ((e.key === "Enter" || e.key === " ") && e.target === b) { e.preventDefault(); S.active = t; save(); render(); } });
+      b.querySelectorAll("input").forEach((inp, m) => {
+        inp.addEventListener("input", e => { S.teams[t][m] = e.target.value; save(); renderSlots(); updateWheelCount(); });
+        inp.addEventListener("focus", e => { e.target.select(); S.active = t; save(); updateTeams(); });
+      });
+      tw.appendChild(b);
+    });
+  }
+  updateTeams();
+  // selector
+  const pk = $("picker");
+  if (!pk.children.length) {
+    Q.forEach((_, q) => {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "qbtn"; b.textContent = q + 1;
+      b.setAttribute("aria-label", "Pregunta " + (q + 1));
+      b.addEventListener("click", () => { S.q = q; save(); render(); });
+      pk.appendChild(b);
+    });
+  }
+  [...pk.children].forEach((b, q) => {
+    b.setAttribute("aria-current", q === S.q ? "true" : "false");
+    b.classList.toggle("done", done(q));
+  });
+  // pregunta
+  $("qnum").textContent = "Pregunta " + (S.q + 1) + " de " + Q.length;
+  $("qtext").textContent = Q[S.q][0];
+  $("prev").disabled = S.q === 0;
+  $("next").disabled = S.q === Q.length - 1;
+  renderSlots();
+  updateWheelUi();
+}
+function updateTeams() {
+  [...$("teams").children].forEach((el, t) => {
+    el.setAttribute("aria-pressed", t === S.active ? "true" : "false");
+    el.querySelector(".tag").textContent = t === S.active ? "Equipo " + (t + 1) + " · recibe los puntos" : "Equipo " + (t + 1);
+    el.querySelectorAll("input").forEach((inp, m) => { if (document.activeElement !== inp) inp.value = S.teams[t][m] || ""; });
+    el.querySelector(".score").textContent = score(t);
+  });
+}
+function renderSlots() {
+  const ul = $("slots");
+  ul.innerHTML = "";
+  Q[S.q][1].forEach(([txt, pts], i) => {
+    const li = document.createElement("li");
+    const b = document.createElement("button");
+    b.type = "button";
+    const k = rk(S.q, i);
+    if (k in S.rev) {
+      const t = S.rev[k];
+      b.className = "slot shown";
+      b.setAttribute("aria-label", txt + ", " + pts + " puntos. Toca para ocultar");
+      const by = t >= 0 && t < S.teams.length ? '<span class="by">' + esc(teamLabel(t)) + "</span>" : "";
+      b.innerHTML = '<span class="rank">' + (i + 1) + '</span><span class="txt">' + esc(txt) + by + '</span><span class="pts">' + pts + "</span>";
+    } else {
+      b.className = "slot hidden";
+      b.setAttribute("aria-label", "Respuesta " + (i + 1) + " oculta. Toca para mostrar");
+      b.innerHTML = '<span class="rank">' + (i + 1) + '</span><span class="dots">• • • • •</span><span></span>';
+    }
+    b.addEventListener("click", () => toggle(i));
+    li.appendChild(b);
+    ul.appendChild(li);
+  });
+  updateTeams();
+  [...$("picker").children].forEach((bt, q) => bt.classList.toggle("done", done(q)));
+}
+function esc(s) { return String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); }
+
+$("prev").onclick = () => { if (S.q > 0) { S.q--; save(); render(); } };
+$("next").onclick = () => { if (S.q < Q.length - 1) { S.q++; save(); render(); } };
+$("showAll").onclick = () => { Q[S.q][1].forEach((_, i) => { const k = rk(S.q, i); if (!(k in S.rev)) S.rev[k] = -1; }); save(); render(); };
+$("hideAll").onclick = () => { Q[S.q][1].forEach((_, i) => delete S.rev[rk(S.q, i)]); save(); render(); };
+$("addTeam").onclick = () => { if (S.teams.length < 8) { S.teams.push(["", "", ""]); $("teams").innerHTML = ""; save(); render(); } };
+$("delTeam").onclick = () => {
+  if (S.teams.length > 2) {
+    const last = S.teams.length - 1;
+    for (const k in S.rev) if (S.rev[k] === last) S.rev[k] = -1;
+    S.pool.push(...S.teams[last].map(x => x.trim()).filter(Boolean));
+    S.teams.pop(); $("teams").innerHTML = ""; save(); render();
+  }
+};
+let armed = false;
+$("resetAll").onclick = function () {
+  if (!armed) { armed = true; this.textContent = "¿Seguro? Toca otra vez"; setTimeout(() => { armed = false; this.textContent = "Reiniciar juego"; }, 3000); return; }
+  armed = false; this.textContent = "Reiniciar juego";
+  const names = S.teams.slice(), pool = S.pool.slice(); S = fresh(); S.teams = names; S.pool = pool; $("teams").innerHTML = ""; save(); render();
+};
+document.addEventListener("keydown", e => {
+  if (e.target.tagName === "INPUT") return;
+  if (e.key >= "1" && e.key <= "5") toggle(Number(e.key) - 1);
+  else if (e.key === "ArrowRight") $("next").click();
+  else if (e.key === "ArrowLeft") $("prev").click();
+});
+/* ---------- Ruleta ---------- */
+const wheel = $("wheel"), wctx = wheel.getContext("2d");
+const reduceMotion = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+let rot = 0, spinning = false;
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+
+function sizeWheel() {
+  const w = Math.max(220, Math.min($("wheelbox").clientWidth || 340, 400));
+  const dpr = window.devicePixelRatio || 1;
+  wheel.style.width = w + "px"; wheel.style.height = w + "px";
+  wheel.width = Math.round(w * dpr); wheel.height = Math.round(w * dpr);
+  drawWheel();
+}
+function drawWheel() {
+  const W = wheel.width; if (!W) return;
+  const c = W / 2, d = W / 400, R = c - 8 * d, n = S.pool.length;
+  wctx.clearRect(0, 0, W, W);
+  if (!n) {
+    wctx.beginPath(); wctx.arc(c, c, R, 0, Math.PI * 2);
+    wctx.fillStyle = css("--surface-2"); wctx.fill();
+    wctx.setLineDash([10 * d, 8 * d]); wctx.lineWidth = 3 * d; wctx.strokeStyle = css("--line"); wctx.stroke(); wctx.setLineDash([]);
+    wctx.fillStyle = css("--muted"); wctx.textAlign = "center"; wctx.textBaseline = "middle";
+    wctx.font = "800 " + 22 * d + "px " + css("--body");
+    wctx.fillText("Agrega nombres", c, c - 14 * d); wctx.fillText("para girar", c, c + 16 * d);
+    return;
+  }
+  const colors = Array.from({ length: 8 }, (_, i) => css("--t" + i));
+  const seg = Math.PI * 2 / n;
+  for (let i = 0; i < n; i++) {
+    let ci = i % 8; if (n > 1 && i === n - 1 && ci === 0) ci = 4;
+    wctx.beginPath(); wctx.moveTo(c, c); wctx.arc(c, c, R, rot + i * seg, rot + (i + 1) * seg); wctx.closePath();
+    wctx.fillStyle = colors[ci]; wctx.fill();
+    wctx.lineWidth = 2 * d; wctx.strokeStyle = css("--surface"); wctx.stroke();
+  }
+  const fs = Math.min(26 * d, Math.max(10 * d, (Math.PI * 2 * R * 0.7 / n) * 0.5));
+  wctx.fillStyle = css("--accent-fg"); wctx.textAlign = "right"; wctx.textBaseline = "middle";
+  wctx.font = "800 " + fs + "px " + css("--body");
+  for (let i = 0; i < n; i++) {
+    const nm = S.pool[i];
+    wctx.save(); wctx.translate(c, c); wctx.rotate(rot + (i + 0.5) * seg);
+    wctx.fillText(nm.length > 14 ? nm.slice(0, 13) + "…" : nm, R - 14 * d, 0);
+    wctx.restore();
+  }
+  wctx.beginPath(); wctx.arc(c, c, 20 * d, 0, Math.PI * 2);
+  wctx.fillStyle = css("--surface"); wctx.fill(); wctx.lineWidth = 3 * d; wctx.strokeStyle = css("--line"); wctx.stroke();
+}
+
+function freeSlot() {
+  for (let m = 0; m < 3; m++) for (let t = 0; t < S.teams.length; t++) if (!(S.teams[t][m] || "").trim()) return [t, m];
+  return null;
+}
+function freeCount() { let n = 0; S.teams.forEach(t => t.forEach(x => { if (!(x || "").trim()) n++; })); return n; }
+function place(name) { const s = freeSlot(); if (!s) return -1; S.teams[s[0]][s[1]] = name; return s[0]; }
+function updateWheelCount() { $("wheelCount").textContent = "En la ruleta: " + S.pool.length + " · Lugares libres en los equipos: " + freeCount(); }
+function updateWheelUi() { updateWheelCount(); drawWheel(); }
+function say(html) { $("spinMsg").innerHTML = html; }
+function setBusy(b) { ["spinBtn", "dealAll", "backAll", "addNames", "clearPool"].forEach(id => { $(id).disabled = b; }); }
+function flash(t) {
+  const el = $("teams").children[t]; if (!el) return;
+  el.classList.remove("flash"); void el.offsetWidth; el.classList.add("flash");
+  setTimeout(() => el.classList.remove("flash"), 700);
+}
+
+function spin() {
+  if (spinning) return;
+  if (!S.pool.length) { say("Agrega nombres a la ruleta primero."); return; }
+  if (!freeSlot()) { say("Todos los equipos ya tienen sus 3 integrantes."); return; }
+  spinning = true; setBusy(true); say("Girando…");
+  const n = S.pool.length, seg = Math.PI * 2 / n, two = Math.PI * 2;
+  const w = Math.floor(Math.random() * n);
+  const target = -Math.PI / 2 - (w + 0.5) * seg + (Math.random() - 0.5) * seg * 0.7;
+  const delta = (((target - rot) % two) + two) % two + two * (5 + Math.floor(Math.random() * 3));
+  const r0 = rot, dur = reduceMotion ? 0 : 4500, t0 = performance.now();
+  const step = now => {
+    const p = dur ? Math.min(1, (now - t0) / dur) : 1;
+    rot = r0 + delta * (1 - Math.pow(1 - p, 3));
+    drawWheel();
+    if (p < 1) requestAnimationFrame(step); else finishSpin(w);
+  };
+  requestAnimationFrame(step);
+}
+function finishSpin(w) {
+  const name = S.pool.splice(w, 1)[0];
+  const t = place(name);
+  spinning = false; setBusy(false);
+  rot = rot % (Math.PI * 2);
+  save(); render();
+  say("<b>" + esc(name) + "</b> → Equipo " + (t + 1));
+  flash(t);
+}
+function addNames() {
+  const list = $("namesInput").value.split(/[\n,]+/).map(x => x.trim()).filter(Boolean);
+  if (!list.length) { say("Escribe al menos un nombre."); return; }
+  S.pool.push(...list); $("namesInput").value = "";
+  save(); render(); say("Se agregaron " + list.length + (list.length === 1 ? " nombre." : " nombres."));
+}
+function dealAll() {
+  if (!S.pool.length) { say("No hay nombres en la ruleta."); return; }
+  const pool = S.pool.slice();
+  for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
+  let placed = 0;
+  while (pool.length && freeSlot()) { place(pool.shift()); placed++; }
+  S.pool = pool;
+  save(); render();
+  say("Se repartieron " + placed + " nombres al azar." + (pool.length ? " Sobraron " + pool.length + " en la ruleta." : ""));
+}
+function backAll() {
+  const back = [];
+  S.teams.forEach(t => t.forEach((x, m) => { const v = (x || "").trim(); if (v) back.push(v); t[m] = ""; }));
+  S.pool.push(...back);
+  save(); $("teams").querySelectorAll("input").forEach(i => { i.value = ""; });
+  render(); say(back.length ? "Los nombres volvieron a la ruleta." : "Los equipos ya estaban vacíos.");
+}
+$("spinBtn").onclick = spin;
+$("addNames").onclick = addNames;
+$("dealAll").onclick = dealAll;
+$("backAll").onclick = backAll;
+$("clearPool").onclick = () => { if (spinning) return; S.pool = []; save(); render(); say("La ruleta quedó vacía."); };
+try { window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", drawWheel); } catch (e) {}
+if (window.ResizeObserver) new ResizeObserver(() => { if (!spinning) sizeWheel(); }).observe($("wheelbox")); else window.addEventListener("resize", sizeWheel);
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(drawWheel);
+
+render();
+sizeWheel();
+</script>
